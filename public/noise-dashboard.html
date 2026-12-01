@@ -1,0 +1,1210 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Noise Monitor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #111631;
+        --sf: #1a2048;
+        --bd: #2c356b;
+        --tx: #eef0ff;
+        --mu: #9aa3d4;
+        --acc: 255 77 141;
+        --l0: #252d5e;
+        --l1: #5ad1ff;
+        --l2: #ffd166;
+        --l3: #ff4d8d;
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg: #eef1fb;
+          --sf: #fff;
+          --bd: #d6dcf2;
+          --tx: #141a3c;
+          --mu: #5b6498;
+          --acc: 226 34 106;
+          --l0: #e3e8f8;
+          --l1: #1b9fd6;
+          --l2: #e8a800;
+          --l3: #e2226a;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--tx);
+        font:
+          15px/1.5 "Bricolage Grotesque",
+          system-ui,
+          sans-serif;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+      }
+      :focus-visible {
+        outline: 2px solid rgb(var(--acc));
+        outline-offset: 2px;
+      }
+      .wrap {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 24px 20px 60px;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+      }
+      .brand {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .logo {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: rgb(var(--acc));
+        display: grid;
+        place-items: center;
+      }
+      h1 {
+        font-size: 20px;
+        margin: 0;
+        line-height: 1.1;
+      }
+      .brand p {
+        margin: 0;
+        color: var(--mu);
+        font-size: 13px;
+      }
+      .controls {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .seg {
+        display: flex;
+        background: var(--sf);
+        border: 1px solid var(--bd);
+        border-radius: 999px;
+        padding: 3px;
+      }
+      .seg button {
+        border: 0;
+        background: none;
+        color: var(--mu);
+        padding: 6px 14px;
+        border-radius: 999px;
+        cursor: pointer;
+      }
+      .seg button.on {
+        background: var(--tx);
+        color: var(--bg);
+      }
+      .ghost {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--sf);
+        border: 1px solid var(--bd);
+        padding: 8px 14px;
+        border-radius: 999px;
+        cursor: pointer;
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #34d399;
+        animation: pl 2s infinite;
+      }
+      .off .dot {
+        background: var(--mu);
+        animation: none;
+      }
+      @keyframes pl {
+        0% {
+          box-shadow: 0 0 0 0 #34d39988;
+        }
+        70%,
+        100% {
+          box-shadow: 0 0 0 8px #0000;
+        }
+      }
+      .card,
+      .kpi,
+      .hero {
+        background: var(--sf);
+        border: 1px solid var(--bd);
+      }
+      .card,
+      .kpi {
+        border-radius: 14px;
+      }
+      .hero {
+        display: flex;
+        justify-content: space-between;
+        gap: 24px;
+        align-items: center;
+        padding: 32px 34px;
+        margin-bottom: 16px;
+        border-radius: 28px;
+      }
+      .hero.hot {
+        border-color: rgb(var(--acc));
+        background: linear-gradient(
+          110deg,
+          rgb(var(--acc) / 0.22),
+          var(--sf) 65%
+        );
+      }
+      .eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        color: var(--mu);
+      }
+      .pulse {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--mu);
+      }
+      .hot .pulse {
+        background: rgb(var(--acc));
+        animation: pl2 1.2s infinite;
+      }
+      @keyframes pl2 {
+        0% {
+          box-shadow: 0 0 0 0 rgb(var(--acc) / 0.6);
+        }
+        100% {
+          box-shadow: 0 0 0 12px #0000;
+        }
+      }
+      .hero h2 {
+        font-size: clamp(34px, 7vw, 64px);
+        margin: 6px 0 8px;
+        line-height: 1.02;
+        letter-spacing: -0.03em;
+        font-weight: 700;
+      }
+      .hero p {
+        margin: 0;
+        color: var(--mu);
+      }
+      .today {
+        text-align: right;
+        min-width: 120px;
+      }
+      .today b {
+        display: block;
+        font-size: 48px;
+        line-height: 1;
+      }
+      .today span {
+        color: var(--mu);
+        font-size: 13px;
+      }
+      .kpis {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+      .kpi {
+        padding: 16px 18px;
+      }
+      .kpi span,
+      .kpi small {
+        color: var(--mu);
+        font-size: 13px;
+      }
+      .kpi b {
+        display: block;
+        font-size: 26px;
+        line-height: 1.2;
+        margin: 2px 0;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+      .grid2 {
+        display: grid;
+        grid-template-columns: 1.3fr 1fr;
+        gap: 16px;
+      }
+      @media (max-width: 820px) {
+        .grid,
+        .grid2 {
+          grid-template-columns: 1fr;
+        }
+        .hero {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+        .today {
+          text-align: left;
+        }
+      }
+      .card {
+        padding: 20px;
+        min-width: 0;
+      }
+      .card h3 {
+        margin: 0;
+        font-size: 17px;
+      }
+      .card .sub {
+        margin: 2px 0 0;
+        color: var(--mu);
+        font-size: 13px;
+      }
+      .ch {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+      }
+      .bars {
+        display: flex;
+        gap: 3px;
+        height: 230px;
+        padding-bottom: 24px;
+      }
+      .bar {
+        flex: 1;
+        min-width: 0;
+        position: relative;
+        display: flex;
+        align-items: flex-end;
+        background: none;
+        border: 0;
+        padding: 0;
+        cursor: pointer;
+        --c: var(--l0);
+      }
+      .bar i {
+        display: block;
+        width: 100%;
+        min-height: 4px;
+        background: var(--c);
+        border-radius: 4px 4px 0 0;
+      }
+      .bar em {
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        margin-top: 6px;
+        font-size: 11px;
+        font-style: normal;
+        color: var(--mu);
+        white-space: nowrap;
+      }
+      .lv1 {
+        --c: var(--l1);
+      }
+      .lv2 {
+        --c: var(--l2);
+      }
+      .lv3 {
+        --c: var(--l3);
+      }
+      .bar:hover i {
+        filter: brightness(1.25);
+      }
+      .bars.fx .bar:not(.sel) {
+        opacity: 0.4;
+      }
+      .bar.sel i {
+        outline: 2px solid var(--tx);
+        outline-offset: 1px;
+      }
+      .lg {
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+        font-size: 12px;
+        color: var(--mu);
+        margin-top: 4px;
+      }
+      .lg span::before {
+        content: "";
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+        background: var(--c);
+        margin-right: 6px;
+      }
+      .top {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 8px;
+      }
+      .top button {
+        position: relative;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        border: 1px solid var(--bd);
+        background: none;
+        padding: 10px 12px;
+        border-radius: 10px;
+        cursor: pointer;
+        overflow: hidden;
+        text-align: left;
+      }
+      .top button i {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        height: 3px;
+        background: var(--l3);
+      }
+      .top button.sel,
+      .top button:hover {
+        border-color: var(--tx);
+      }
+      mark {
+        background: rgb(var(--acc) / 0.18);
+        color: rgb(var(--acc));
+        font-size: 12px;
+        padding: 1px 8px;
+        border-radius: 999px;
+        margin-left: 8px;
+      }
+      .empty {
+        color: var(--mu);
+      }
+      .heat {
+        display: grid;
+        grid-template-columns: 34px repeat(24, 1fr);
+        gap: 3px;
+      }
+      .hl,
+      .hh {
+        font-size: 11px;
+        color: var(--mu);
+        display: flex;
+        align-items: center;
+      }
+      .hh {
+        justify-content: center;
+      }
+      .cell {
+        aspect-ratio: 1;
+        border-radius: 3px;
+        background: rgb(var(--acc) / calc(0.07 + var(--a) * 0.93));
+      }
+      .log {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        max-height: 420px;
+        overflow: auto;
+      }
+      .log li {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--bd);
+      }
+      .log b {
+        display: block;
+      }
+      .log small {
+        color: var(--mu);
+      }
+      .chip {
+        border: 1px solid var(--bd);
+        background: none;
+        font-size: 12px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+      button.chip {
+        cursor: pointer;
+      }
+      .more {
+        width: 100%;
+        margin-top: 10px;
+        padding: 10px;
+        background: none;
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      .err {
+        background: rgb(var(--acc) / 0.14);
+        border: 1px solid rgb(var(--acc));
+        padding: 12px 16px;
+        border-radius: 12px;
+        margin-bottom: 16px;
+      }
+      #tip {
+        position: fixed;
+        z-index: 9;
+        background: var(--tx);
+        color: var(--bg);
+        padding: 6px 10px;
+        border-radius: 8px;
+        font-size: 12px;
+        pointer-events: none;
+        white-space: nowrap;
+      }
+      #tip[hidden] {
+        display: none;
+      }
+      .tv {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        padding: 4vh 5vw;
+        background: var(--bg);
+        color: var(--tx);
+      }
+      .tv[hidden] {
+        display: none;
+      }
+      .tv.hot {
+        background: rgb(var(--acc));
+        color: #fff;
+        animation: flash 1.6s ease-in-out infinite;
+      }
+      @keyframes flash {
+        50% {
+          filter: brightness(1.18);
+        }
+      }
+      .tv h2 {
+        font-size: clamp(44px, 12vw, 220px);
+        line-height: 1;
+        margin: 2vh 0 3vh;
+        letter-spacing: -0.04em;
+        font-weight: 700;
+      }
+      .tv.calm h2 {
+        opacity: 0.6;
+      }
+      .tvtop,
+      .tvsub {
+        margin: 0;
+        font-size: clamp(18px, 2.6vw, 44px);
+        opacity: 0.8;
+      }
+      .tvfoot {
+        position: absolute;
+        left: 5vw;
+        right: 5vw;
+        bottom: 4vh;
+        display: flex;
+        justify-content: space-between;
+        font-size: clamp(16px, 2vw, 32px);
+        opacity: 0.8;
+      }
+      .tvx {
+        position: absolute;
+        top: 3vh;
+        right: 3vw;
+        background: none;
+        border: 1px solid currentColor;
+        border-radius: 999px;
+        padding: 8px 18px;
+        cursor: pointer;
+        opacity: 0.4;
+      }
+      .tvs {
+        right: calc(3vw + 190px);
+      }
+      .tvx:hover,
+      .tvx:focus-visible {
+        opacity: 1;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div class="brand">
+          <div class="logo">
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#fff"
+              stroke-width="2.5"
+              stroke-linecap="round"
+            >
+              <path d="M4 10v4M9 6v12M14 3v18M19 8v8" />
+            </svg>
+          </div>
+          <div>
+            <h1>Noise Monitor</h1>
+            <p>Live alerts from the room sensor</p>
+          </div>
+        </div>
+        <div class="controls">
+          <div class="seg" id="range" role="group" aria-label="Date range">
+            <button data-days="7">7 days</button
+            ><button data-days="14">14 days</button
+            ><button data-days="30" class="on">30 days</button
+            ><button data-days="90">90 days</button>
+          </div>
+          <button class="ghost" id="soundBtn" aria-pressed="true">
+            Sound on
+          </button>
+          <button class="ghost" id="tvBtn">Full screen</button>
+          <button class="ghost" id="pause">
+            <span class="dot"></span><span id="pauseTxt">Live</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="err" id="err" hidden></div>
+
+      <section class="hero calm" id="hero" aria-live="polite">
+        <div><h2>Loading…</h2></div>
+      </section>
+      <section class="kpis" id="kpis"></section>
+
+      <section class="grid">
+        <div class="card">
+          <div class="ch">
+            <div>
+              <h3>Alerts per day</h3>
+              <p class="sub" id="chartSub"></p>
+            </div>
+          </div>
+          <div class="bars" id="chart"></div>
+          <div class="lg">
+            <span style="--c: var(--l0)">No alerts</span
+            ><span style="--c: var(--l1)">Some</span
+            ><span style="--c: var(--l2)">Noisy</span
+            ><span style="--c: var(--l3)">Very noisy</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ch">
+            <div>
+              <h3>Noisiest days</h3>
+              <p class="sub">Most alerts in this range</p>
+            </div>
+          </div>
+          <ul class="top" id="top"></ul>
+        </div>
+      </section>
+
+      <section class="grid2">
+        <div class="card">
+          <div class="ch">
+            <div>
+              <h3>When it gets loud</h3>
+              <p class="sub">Alerts by weekday and hour (24-hour clock)</p>
+            </div>
+          </div>
+          <div class="heat" id="heat"></div>
+        </div>
+        <div class="card">
+          <div class="ch"><h3 id="logTitle">Message log</h3></div>
+          <ul class="log" id="log"></ul>
+          <div id="moreWrap"></div>
+        </div>
+      </section>
+    </div>
+    <div id="tip" hidden></div>
+    <div class="tv calm" id="tv" hidden aria-live="assertive">
+      <button class="tvx tvs" id="tvSound">Sound on</button>
+      <button class="tvx" id="tvExit">Exit full screen</button>
+      <p class="tvtop" id="tvTop"></p>
+      <h2 id="tvMsg"></h2>
+      <p class="tvsub" id="tvSub"></p>
+      <div class="tvfoot" id="tvFoot"></div>
+    </div>
+
+    <script>
+      (() => {
+        const MESSAGE = "Ayaw Aringasa!!!";
+        const LIVE_MS = 6000; 
+        const MERGE_MS = 8000; 
+        const BUZZ_EVERY_MS = 4000;
+        const TOP_N = 3; 
+
+        const $ = (s) => document.querySelector(s);
+        const st = {
+          days: 30,
+          events: [],
+          cur: null,
+          sel: null,
+          paused: false,
+          shown: 30,
+          sig: "",
+          sound: true,
+          wasHot: false,
+          lastBuzz: 0,
+        };
+        try {
+          if (localStorage.getItem("noiseSound") === "off") st.sound = false;
+        } catch (e) {}
+
+        const fDay = new Intl.DateTimeFormat(undefined, {
+          weekday: "short",
+          month: "short",
+          day: "numeric",
+        });
+        const fTime = new Intl.DateTimeFormat(undefined, {
+          hour: "numeric",
+          minute: "2-digit",
+        });
+        const fMon = new Intl.DateTimeFormat(undefined, { month: "short" });
+        const fShort = new Intl.DateTimeFormat(undefined, {
+          month: "short",
+          day: "numeric",
+        });
+        const key = (d) =>
+          d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+        const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+
+        function ago(t) {
+          const s = Math.max(0, (Date.now() - t) / 1000);
+          if (s < 60) return Math.floor(s) + " sec ago";
+          if (s < 3600) return Math.floor(s / 60) + " min ago";
+          if (s < 86400) return Math.floor(s / 3600) + " hr ago";
+          return Math.floor(s / 86400) + " days ago";
+        }
+
+        function mergeAlerts(rows) {
+          const out = [];
+          rows
+            .sort((a, b) => a.t - b.t)
+            .forEach((r) => {
+              const p = out[out.length - 1];
+              if (p && r.t - p.end < MERGE_MS) {
+                p.end = r.t;
+                p.db = Math.max(p.db, r.db);
+              } else out.push({ id: r.id, t: r.t, end: r.t, db: r.db });
+            });
+          return out;
+        }
+
+        function days() {
+          const map = new Map(),
+            today = new Date();
+          today.setHours(0, 0, 0, 0);
+          for (let i = st.days - 1; i >= 0; i--) {
+            const d = new Date(today);
+            d.setDate(d.getDate() - i);
+            map.set(key(d), { date: d, count: 0, peak: 0 });
+          }
+          for (const e of st.events) {
+            const g = map.get(key(e.t));
+            if (g) {
+              g.count++;
+              g.peak = Math.max(g.peak, e.db);
+            }
+          }
+          return [...map.values()];
+        }
+
+        function topDays(d) {
+          return d
+            .filter((x) => x.count)
+            .sort((a, b) => b.count - a.count || b.date - a.date)
+            .slice(0, TOP_N);
+        }
+
+        function isHot() {
+          const c = st.cur;
+          return !!c && c.noisy && Date.now() - c.t < LIVE_MS;
+        }
+
+        let ac = null;
+        function audio() {
+          if (!ac) {
+            const C = window.AudioContext || window.webkitAudioContext;
+            if (C) ac = new C();
+          }
+          if (ac && ac.state === "suspended") ac.resume().catch(() => {});
+          return ac;
+        }
+
+        function playShh(a) {
+          const dur = 1.4,
+            t0 = a.currentTime,
+            len = Math.floor(a.sampleRate * dur);
+          const buf = a.createBuffer(1, len, a.sampleRate),
+            d = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+          const src = a.createBufferSource();
+          src.buffer = buf;
+          const hp = a.createBiquadFilter();
+          hp.type = "highpass";
+          hp.frequency.value = 1800;
+          const bp = a.createBiquadFilter();
+          bp.type = "bandpass";
+          bp.frequency.value = 4200;
+          bp.Q.value = 0.7;
+          const g = a.createGain();
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.exponentialRampToValueAtTime(3.0, t0 + 0.3);
+          g.gain.setValueAtTime(3.0, t0 + 0.8);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          src.connect(hp);
+          hp.connect(bp);
+          bp.connect(g);
+          g.connect(a.destination);
+          src.start(t0);
+          src.stop(t0 + dur);
+        }
+
+        function buzz(fromClick) {
+          const a = audio();
+          if (!a) return false;
+          if (a.state === "running") {
+            playShh(a);
+            return true;
+          }
+          if (fromClick)
+            a.resume()
+              .then(() => {
+                playShh(a);
+                renderSound();
+              })
+              .catch(() => {});
+          return false;
+        }
+
+        function renderSound() {
+          const blocked = st.sound && (!ac || ac.state !== "running");
+          const txt = !st.sound
+            ? "Sound off"
+            : blocked
+              ? "Sound on – tap to enable"
+              : "Sound on";
+          ["#soundBtn", "#tvSound"].forEach((sel) => {
+            const b = $(sel);
+            if (!b) return;
+            b.textContent = txt;
+            b.setAttribute("aria-pressed", String(st.sound));
+          });
+        }
+
+        function renderHero() {
+          const h = $("#hero"),
+            hot = isHot();
+          const last = st.events.reduce(
+            (a, e) => (!a || e.t > a.t ? e : a),
+            null,
+          );
+          const todayN = st.events.filter(
+            (e) => key(e.t) === key(new Date()),
+          ).length;
+
+          if (
+            hot &&
+            st.sound &&
+            (!st.wasHot || Date.now() - st.lastBuzz > BUZZ_EVERY_MS)
+          ) {
+            if (buzz(false)) st.lastBuzz = Date.now();
+          }
+          st.wasHot = hot;
+          renderSound();
+
+          const sig = [
+            hot,
+            hot ? Math.round(st.cur.db) : "",
+            last ? last.id : "none",
+            todayN,
+          ].join("|");
+          if (sig !== st.sig) {
+            st.sig = sig;
+            h.className = "hero " + (hot ? "hot" : "calm");
+            const today = `<div class="today"><b>${todayN}</b><span>${todayN === 1 ? "alert" : "alerts"} today</span></div>`;
+            h.innerHTML = hot
+              ? `<div><div class="eyebrow"><span class="pulse"></span>Happening now</div><h2>“${MESSAGE}”</h2><p>${st.cur.db.toFixed(1)} dB right now</p></div>${today}`
+              : `<div><div class="eyebrow"><span class="pulse"></span>Listening</div><h2>All quiet</h2><p>${last ? `Last alert <span id="ago"></span>, ${fDay.format(last.t)} at ${fTime.format(last.t)}, ${last.db.toFixed(1)} dB` : "No alerts in this date range."}</p></div>${today}`;
+          }
+          const a = $("#ago");
+          if (a && last) a.textContent = ago(last.t);
+          renderTv(last, hot, todayN);
+        }
+
+        function renderTv(last, hot, todayN) {
+          const t = $("#tv");
+          if (t.hidden) return;
+          t.className = "tv " + (hot ? "hot" : "calm");
+          $("#tvTop").textContent = hot ? "Happening now" : "Listening";
+          $("#tvMsg").textContent = hot ? "“" + MESSAGE + "”" : "Mamingaw";
+          $("#tvSub").textContent = hot
+            ? st.cur.db.toFixed(1) + " dB right now"
+            : last
+              ? "Last alert " +
+                ago(last.t) +
+                ", " +
+                fDay.format(last.t) +
+                " at " +
+                fTime.format(last.t)
+              : "No alerts in this date range.";
+          $("#tvFoot").innerHTML =
+            `<span>${plural(todayN, "alert")} today</span><span>${fTime.format(new Date())}</span>`;
+        }
+
+        let wake = null;
+        async function keepAwake(on) {
+          try {
+            if (on && "wakeLock" in navigator)
+              wake = await navigator.wakeLock.request("screen");
+            else if (wake) {
+              await wake.release();
+              wake = null;
+            }
+          } catch (e) {}
+        }
+
+        function openTv() {
+          const t = $("#tv");
+          t.hidden = false;
+          st.sig = "";
+          renderHero();
+          keepAwake(true);
+          if (t.requestFullscreen) t.requestFullscreen().catch(() => {});
+        }
+
+        function closeTv() {
+          $("#tv").hidden = true;
+          keepAwake(false);
+          if (document.fullscreenElement)
+            document.exitFullscreen().catch(() => {});
+        }
+
+        function renderKpis() {
+          const d = days(),
+            vn = topDays(d);
+          const top = d.reduce((a, x) => (x.count > a.count ? x : a), d[0]);
+          const peak = st.events.reduce(
+            (a, e) => (!a || e.db > a.db ? e : a),
+            null,
+          );
+          $("#kpis").innerHTML = [
+            [
+              "Total alerts",
+              st.events.length,
+              "in the last " + st.days + " days",
+            ],
+            [
+              "Noisiest day",
+              top.count ? fDay.format(top.date) : "None",
+              top.count ? plural(top.count, "alert") : "No alerts yet",
+            ],
+            [
+              "Loudest reading",
+              peak ? peak.db.toFixed(1) + " dB" : "None",
+              peak ? fDay.format(peak.t) : "No alerts yet",
+            ],
+            [
+              "Very noisy days",
+              vn.length
+                ? vn.map((x) => fShort.format(x.date)).join(", ")
+                : "None",
+              "most alerts in this range",
+            ],
+          ]
+            .map(
+              (k) =>
+                `<div class="kpi"><span>${k[0]}</span><b>${k[1]}</b><small>${k[2]}</small></div>`,
+            )
+            .join("");
+        }
+
+        function renderChart() {
+          const d = days(),
+            max = Math.max(1, ...d.map((x) => x.count));
+          const step = d.length <= 14 ? 1 : d.length <= 31 ? 3 : 7;
+          const vn = new Set(topDays(d).map((x) => key(x.date)));
+          $("#chartSub").textContent =
+            "Pink bars are the " +
+            TOP_N +
+            " days with the most alerts. Select a day to see its messages.";
+          const c = $("#chart");
+          c.classList.toggle("fx", !!st.sel);
+          c.innerHTML = d
+            .map((x, i) => {
+              const k = key(x.date);
+              const lab =
+                i % step
+                  ? ""
+                  : (i === 0 || x.date.getDate() === 1
+                      ? fMon.format(x.date) + " "
+                      : "") + x.date.getDate();
+              const tip =
+                fDay.format(x.date) +
+                ": " +
+                plural(x.count, "alert") +
+                (x.count ? ", peak " + x.peak.toFixed(1) + " dB" : "");
+              const lv = vn.has(k)
+                ? 3
+                : x.count === 0
+                  ? 0
+                  : x.count >= max / 2
+                    ? 2
+                    : 1;
+              return `<button class="bar lv${lv}${st.sel === k ? " sel" : ""}" data-k="${k}" data-tip="${tip}" aria-label="${tip}"><i style="height:${(x.count / max) * 100}%"></i><em>${lab}</em></button>`;
+            })
+            .join("");
+
+          const top = d
+            .filter((x) => x.count)
+            .sort((a, b) => b.count - a.count || b.date - a.date)
+            .slice(0, 6);
+          const m = top.length ? top[0].count : 1;
+          $("#top").innerHTML = top.length
+            ? top
+                .map(
+                  (x) =>
+                    `<li><button data-k="${key(x.date)}" class="${st.sel === key(x.date) ? "sel" : ""}"><span>${fDay.format(x.date)}${vn.has(key(x.date)) ? "<mark>Very noisy</mark>" : ""}</span><b>${x.count}</b><i style="width:${(x.count / m) * 100}%"></i></button></li>`,
+                )
+                .join("")
+            : '<li class="empty">No noisy days in this range.</li>';
+        }
+
+        function renderHeat() {
+          const g = Array.from({ length: 7 }, () => Array(24).fill(0));
+          st.events.forEach((e) => g[e.t.getDay()][e.t.getHours()]++);
+          const max = Math.max(1, ...g.flat()),
+            names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+          let h =
+            '<div class="hl"></div>' +
+            [...Array(24)]
+              .map((_, i) => `<div class="hh">${i % 3 === 0 ? i : ""}</div>`)
+              .join("");
+          g.forEach((row, di) => {
+            h +=
+              `<div class="hl">${names[di]}</div>` +
+              row
+                .map(
+                  (c, hi) =>
+                    `<div class="cell" style="--a:${c / max}" title="${names[di]} ${String(hi).padStart(2, "0")}:00, ${plural(c, "alert")}"></div>`,
+                )
+                .join("");
+          });
+          $("#heat").innerHTML = h;
+        }
+
+        function renderLog() {
+          let ev = [...st.events].sort((a, b) => b.t - a.t);
+          if (st.sel) ev = ev.filter((e) => key(e.t) === st.sel);
+          const sd = st.sel && days().find((x) => key(x.date) === st.sel);
+          $("#logTitle").innerHTML = sd
+            ? `${fDay.format(sd.date)} <button class="chip" id="clr">Show all days</button>`
+            : "Message log";
+          $("#log").innerHTML = ev.length
+            ? ev
+                .slice(0, st.shown)
+                .map(
+                  (e) =>
+                    `<li><div><b>${MESSAGE}</b><small>${fDay.format(e.t)} at ${fTime.format(e.t)}</small></div><span class="chip">${e.db.toFixed(1)} dB</span></li>`,
+                )
+                .join("")
+            : '<li class="empty">No messages for this selection.</li>';
+          $("#moreWrap").innerHTML =
+            ev.length > st.shown
+              ? `<button class="more" id="more">Show ${Math.min(30, ev.length - st.shown)} more</button>`
+              : "";
+        }
+
+        function renderAll() {
+          renderHero();
+          renderKpis();
+          renderChart();
+          renderHeat();
+          renderLog();
+        }
+
+        async function load() {
+          try {
+            const r = await fetch("/api/noise/noise?days=" + st.days, {
+              cache: "no-store",
+            });
+            const j = await r.json();
+            if (!r.ok) throw new Error(j.error || r.statusText);
+            const rows = j.events.map((e) => ({
+              id: e.id,
+              t: new Date(e.created_at),
+              db: Number(e.level_db),
+              noisy: e.is_noisy !== false,
+            }));
+            st.events = mergeAlerts(rows.filter((x) => x.noisy));
+            st.cur = j.latest
+              ? {
+                  id: j.latest.id,
+                  t: new Date(j.latest.created_at),
+                  db: Number(j.latest.level_db),
+                  noisy: j.latest.is_noisy !== false,
+                }
+              : rows.reduce((a, x) => (!a || x.t > a.t ? x : a), null);
+            $("#err").hidden = true;
+            renderAll();
+          } catch (err) {
+            $("#err").hidden = false;
+            $("#err").textContent =
+              "Could not load alerts: " +
+              err.message +
+              ". Check that /api/noise/noise exists and your Supabase keys are set in .env.local.";
+            if (!st.events.length) renderAll();
+          }
+        }
+
+        document.addEventListener("click", (e) => {
+          const t = e.target;
+          if (t.closest("#soundBtn, #tvSound")) {
+            const a = audio(),
+              blocked = st.sound && (!a || a.state !== "running");
+            if (!blocked) {
+              // first tap only unlocks sound; later taps toggle on/off
+              st.sound = !st.sound;
+              try {
+                localStorage.setItem("noiseSound", st.sound ? "on" : "off");
+              } catch (err) {}
+            }
+            renderSound();
+            if (st.sound) buzz(true);
+            return;
+          }
+          if (t.closest("#tvBtn")) {
+            openTv();
+            return;
+          }
+          if (t.closest("#tvExit")) {
+            closeTv();
+            return;
+          }
+          const bar = t.closest("[data-k]");
+          if (bar) {
+            st.sel = st.sel === bar.dataset.k ? null : bar.dataset.k;
+            st.shown = 30;
+            renderChart();
+            renderLog();
+            return;
+          }
+          if (t.closest("#clr")) {
+            st.sel = null;
+            renderChart();
+            renderLog();
+            return;
+          }
+          if (t.closest("#more")) {
+            st.shown += 30;
+            renderLog();
+            return;
+          }
+          const r = t.closest("#range button");
+          if (r) {
+            document
+              .querySelectorAll("#range button")
+              .forEach((b) => b.classList.toggle("on", b === r));
+            st.days = +r.dataset.days;
+            st.sel = null;
+            st.shown = 30;
+            load();
+            return;
+          }
+          if (t.closest("#pause")) {
+            st.paused = !st.paused;
+            $("#pause").classList.toggle("off", st.paused);
+            $("#pauseTxt").textContent = st.paused ? "Paused" : "Live";
+            if (!st.paused) load();
+          }
+        });
+
+        const tip = $("#tip");
+        document.addEventListener("mousemove", (e) => {
+          const b = e.target.closest(".bar");
+          if (!b) {
+            tip.hidden = true;
+            return;
+          }
+          tip.textContent = b.dataset.tip;
+          tip.hidden = false;
+          const r = b.getBoundingClientRect();
+          tip.style.left =
+            Math.max(
+              8,
+              Math.min(
+                innerWidth - tip.offsetWidth - 8,
+                r.left + r.width / 2 - tip.offsetWidth / 2,
+              ),
+            ) + "px";
+          tip.style.top = Math.max(8, r.top - tip.offsetHeight - 8) + "px";
+        });
+
+        load();
+        setInterval(() => {
+          if (!st.paused) load();
+        }, 2000);
+        setInterval(renderHero, 1000);
+        ["click", "keydown", "touchstart"].forEach((ev) =>
+          document.addEventListener(ev, () => {
+            if (st.sound) audio();
+          }),
+        );
+        renderSound();
+
+        document.addEventListener("fullscreenchange", () => {
+          if (!document.fullscreenElement && !$("#tv").hidden) closeTv();
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && !$("#tv").hidden) closeTv();
+          else if (
+            e.key.toLowerCase() === "f" &&
+            !e.ctrlKey &&
+            !e.metaKey &&
+            !e.altKey
+          ) {
+            $("#tv").hidden ? openTv() : closeTv();
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
